@@ -1,4 +1,4 @@
-# ARCHITECTURE.md
+# Architecture
 
 ## 1. Intent
 
@@ -12,8 +12,6 @@ The system must remain:
 - understandable
 - replaceable at the adapter level
 - human-controlled in its main logic
-
----
 
 ## 2. System overview
 
@@ -29,8 +27,6 @@ The application is a local Electron desktop assistant that supports a continuous
 8. audio is played back
 9. system returns to waiting state
 
----
-
 ## 3. Main containers
 
 ### A. Electron main process
@@ -44,7 +40,7 @@ Responsibilities:
 - global shortcuts
 - IPC handlers
 - privileged operations
-- spawning utility/worker processes when needed
+- spawning utility or worker processes when needed
 
 Must not contain:
 
@@ -57,7 +53,7 @@ Must not contain:
 Responsibilities:
 
 - expose minimal APIs to renderer through a safe bridge
-- map IPC methods/events into a UI-consumable surface
+- map IPC methods and events into a UI-consumable surface
 
 Must not contain:
 
@@ -96,7 +92,7 @@ Must not depend on:
 
 - Electron
 - browser-specific globals
-- concrete STT/TTS implementations
+- concrete STT or TTS implementations
 
 ### E. Infrastructure
 
@@ -109,13 +105,11 @@ Responsibilities:
 
 Implements the contracts defined in `core`.
 
----
-
 ## 4. Key subsystems
 
-## 4.1 Voice subsystem
+### 4.1 Voice subsystem
 
-### Components
+Components:
 
 - `SpeechToTextAdapter`
 - `TextToSpeechAdapter`
@@ -123,7 +117,7 @@ Implements the contracts defined in `core`.
 - `CommandInterpreter`
 - optional wake-word coordinator later
 
-### Flow
+Flow:
 
 1. start listening
 2. receive transcript events
@@ -133,25 +127,23 @@ Implements the contracts defined in `core`.
 6. speak response
 7. resume listening
 
-### Important rules
+Important rules:
 
 - STT and TTS are replaceable implementations
-- speaking/listening state must be explicit
+- speaking and listening state must be explicit
 - feedback loop control is mandatory
 - transcript handling and command interpretation must be separate concerns
 
----
+### 4.2 Codex subsystem
 
-## 4.2 Codex subsystem
-
-### Components
+Components:
 
 - `CodexClient` contract
 - `CodexTaskService`
 - `CodexSessionManager`
 - transport adapter implementation
 
-### Flow
+Flow:
 
 1. receive normalized command
 2. map to task request
@@ -161,25 +153,23 @@ Implements the contracts defined in `core`.
 6. produce user-facing summary
 7. return structured result
 
-### Important rules
+Important rules:
 
 - transport logic must be isolated
 - execution state must be explicit
 - session logic must not leak into UI
 - approval checkpoints must remain visible
 
----
+### 4.3 Application orchestration subsystem
 
-## 4.3 Application orchestration subsystem
-
-### Components
+Components:
 
 - `AssistantApplicationService`
 - `VoiceOrchestrator`
 - `CodexTaskService`
 - result summarization service
 
-### Flow
+Flow:
 
 1. final transcript received
 2. command interpreted
@@ -190,23 +180,21 @@ Implements the contracts defined in `core`.
 
 This is one of the most important layers and should remain primarily human-authored.
 
----
-
 ## 5. Adapter strategy
 
 The project starts with Chromium-native implementations behind interfaces.
 
-### Initial adapters
+Initial adapters:
 
 - `ChromeSpeechRecognitionAdapter`
 - `ChromeSpeechSynthesisAdapter`
 
-### Future replacement candidates
+Future replacement candidates:
 
 - local STT adapter
 - local TTS adapter
 
-### Non-negotiable rule
+Non-negotiable rule:
 
 Changing adapters must not require changing:
 
@@ -214,8 +202,6 @@ Changing adapters must not require changing:
 - orchestration logic
 - service flow
 - UI contracts
-
----
 
 ## 6. Suggested core contracts
 
@@ -251,8 +237,6 @@ export interface CodexClient {
 
 These are examples. Keep the final contracts explicit and small.
 
----
-
 ## 7. State model
 
 The system should always have a visible runtime state.
@@ -269,8 +253,6 @@ Suggested assistant states:
 
 Voice-specific state and Codex-specific state may also be split if that improves clarity.
 
----
-
 ## 8. Error handling principles
 
 - adapter errors must not silently disappear
@@ -278,8 +260,6 @@ Voice-specific state and Codex-specific state may also be split if that improves
 - task submission failures must be explicit
 - recovery must be conservative
 - fallback logic must be intentional, not accidental
-
----
 
 ## 9. Logging principles
 
@@ -298,8 +278,6 @@ Useful examples:
 
 Avoid noisy logs for every tiny event unless debugging.
 
----
-
 ## 10. Security and control principles
 
 Even for a local-first tool:
@@ -309,8 +287,6 @@ Even for a local-first tool:
 - do not let renderer run privileged commands directly
 - keep approvals visible for risky behavior
 - avoid hidden automatic destructive actions
-
----
 
 ## 11. Design principles for future growth
 
@@ -322,8 +298,6 @@ Future additions should preserve:
 - low coupling between UI and execution logic
 - human comprehension over abstraction density
 
----
-
 ## 12. Architectural decision guidance
 
 When making a design choice, prefer the option that:
@@ -333,4 +307,3 @@ When making a design choice, prefer the option that:
 3. reduces framework-specific coupling
 4. improves readability
 5. keeps the human developer in control
-

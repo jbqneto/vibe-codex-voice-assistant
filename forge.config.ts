@@ -26,15 +26,17 @@ const config: ForgeConfig = {
     new AutoUnpackNativesPlugin({}),
     new WebpackPlugin({
       mainConfig,
+      devContentSecurityPolicy:
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://localhost:3000 ws://127.0.0.1:3000 ws://0.0.0.0:3000 http://localhost:3000 http://127.0.0.1:3000 http://0.0.0.0:3000; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self';",
       renderer: {
         config: rendererConfig,
         entryPoints: [
           {
-            html: './src/index.html',
-            js: './src/renderer.ts',
+            html: './src/renderer/index.html',
+            js: './src/renderer/index.ts',
             name: 'main_window',
             preload: {
-              js: './src/preload.ts',
+              js: './src/preload/index.ts',
             },
           },
         ],

@@ -1,269 +1,111 @@
-# Voice Codex Assistant
+# Codex Voice Assistant
 
-A local desktop assistant that listens for voice commands, converts speech to text, delegates coding tasks to Codex, monitors execution, and speaks results back to the user.
+Local Electron desktop assistant for voice-driven coding workflows.
 
-This project is intentionally **human-led**.
-The developer is the primary actor. Codex is used as a guided assistant for repetitive, mechanical, and well-scoped tasks—not as the main implementer of core behavior.
+The long-term goal is a continuous loop:
 
----
+1. listen for a spoken command
+2. convert speech to text
+3. turn the command into a Codex task or local action
+4. monitor execution
+5. speak the result back to the user
+6. return to the listening state
 
-## 1. Project goals
+## Status
 
-The application should:
+This repository is in an early bootstrap stage.
 
-- run locally on the developer's personal computer
-- keep the microphone and audio output active during a work session
-- receive voice commands from the user
-- convert voice to text
-- interpret the command intent
-- send coding tasks to Codex
-- monitor Codex execution and status
-- convert responses to speech
-- play audio feedback to the user
-- wait for the next command in a continuous loop
+What exists today:
 
----
+- Electron Forge + TypeScript setup
+- minimal `main`, `preload`, and `renderer` entry files
+- repository documentation that defines the intended direction
 
-## 2. Product philosophy
+What is not implemented yet:
 
-This is **not** an autonomous coding app.
+- voice input/output flow
+- command interpretation
+- Codex task execution flow
+- runtime orchestration
 
-The intended operating model is:
+## Repository goals
 
-- the user owns the architecture, services, orchestration, and main flows
-- Codex acts as an assistant, reviewer, explainer, and generator of low-risk repetitive code
-- the project must remain understandable by the user at all times
-- every important implementation decision must remain visible and reviewable
+- local-first desktop experience
+- explicit, understandable service flow
+- replaceable adapters for speech and Codex integration
+- human-controlled development rather than autonomous generation
 
-### Human-owned areas
+## Getting started
 
-The user is expected to design and implement:
+### Requirements
 
-- application services
-- voice session orchestration
-- speech-to-text flow
-- text-to-speech flow
-- command intake and normalization
-- Codex task submission flow
-- execution monitoring
-- response handling and playback
-- main control logic
+- Node.js 20+ recommended
+- npm
 
-### Codex-friendly areas
+### Install dependencies
 
-Codex may generate or refactor:
-
-- DTOs
-- mappers
-- utility classes
-- small helper functions
-- repetitive boilerplate
-- test scaffolding
-- documentation drafts
-- simple UI wiring when explicitly requested
-
-### Restricted areas for Codex
-
-Codex must not make major unilateral decisions in:
-
-- architecture
-- service orchestration
-- security-sensitive behavior
-- permissions model
-- command routing semantics
-- process lifecycle control
-- audio pipeline design
-- approval flow for destructive actions
-
----
-
-## 3. High-level architecture
-
-The project is organized around clear boundaries:
-
-- **Main process**: Electron lifecycle, tray, window management, notifications, IPC handlers, privileged operations
-- **Preload layer**: safe bridge between renderer and privileged APIs
-- **Renderer**: UI only
-- **Core**: domain logic and contracts
-- **Infrastructure**: adapters and concrete implementations
-
-### Key domains
-
-#### Voice domain
-Responsible for:
-
-- listening state
-- speech recognition adapter integration
-- text-to-speech adapter integration
-- pause/resume behavior during playback
-- command lifecycle
-
-#### Codex domain
-Responsible for:
-
-- task creation
-- session management
-- execution status
-- response collection
-- approval checkpoints
-
-#### Application orchestration
-Responsible for:
-
-- taking recognized user input
-- mapping input into an actionable task
-- calling the Codex layer
-- receiving execution updates
-- speaking feedback to the user
-
----
-
-## 4. Suggested folder structure
-
-```text
-src/
-  main/
-    app/
-    ipc/
-    services/
-    workers/
-    index.ts
-
-  preload/
-    api/
-    types/
-    index.ts
-
-  renderer/
-    app/
-    features/
-    shared/
-    styles/
-    index.ts
-
-  core/
-    voice/
-      contracts/
-      VoiceOrchestrator.ts
-      CommandInterpreter.ts
-    codex/
-      contracts/
-      CodexTaskService.ts
-      CodexSessionManager.ts
-    shared/
-
-  infrastructure/
-    voice/
-      chrome/
-      vosk/
-      whisper/
-      piper/
-    codex/
-    persistence/
-
-  types/
+```bash
+npm install
 ```
 
----
+### Run in development
 
-## 5. Initial technical direction
+```bash
+npm start
+```
 
-### Phase 1
-Start with Chromium-native APIs behind adapters:
+### Lint
 
-- `SpeechRecognition` for speech-to-text
-- `speechSynthesis` for text-to-speech
+```bash
+npm run lint
+```
 
-These implementations must live behind contracts so they can be replaced later without changing the application flow.
+### Package the app
 
-### Phase 2
-If needed, replace only adapter implementations with local engines such as:
+```bash
+npm run package
+```
 
-- local STT engine
-- local TTS engine
+### Build distributables
 
-The rest of the application must stay unchanged.
+```bash
+npm run make
+```
 
----
+## Project structure
 
-## 6. Architectural rules
+Current bootstrap files:
 
-1. `renderer` must not contain business logic.
-2. `renderer` must not access Node or Electron APIs directly.
-3. `preload` must expose only small, explicit capabilities.
-4. `core` must depend on contracts, not on concrete adapters.
-5. `infrastructure` implements contracts.
-6. voice engine replacement must not affect service orchestration.
-7. Codex integration must be isolated from UI concerns.
-8. destructive or risky actions must be reviewable.
-9. all important flows must be understandable without reading generated code.
+- `src/index.ts`
+- `src/preload.ts`
+- `src/renderer.ts`
+- `src/index.html`
+- `src/index.css`
 
----
+Target structure and boundaries are documented in [docs/architecture.md](docs/architecture.md).
 
-## 7. Development mode
+## Contributing
 
-This repository follows a **guided build** approach.
+This repository is intentionally human-led.
 
-That means:
+When contributing:
 
-- explanations are preferred over blind generation
-- implementation should be incremental
-- each feature should be split into small steps
-- the user should understand every important class before accepting it
-- generated code should be minimal, readable, and easy to refactor
+- keep changes small and reviewable
+- preserve explicit control over core orchestration logic
+- avoid redesigning architecture without discussion
+- prefer clear, boring code over clever abstractions
+- update docs when boundaries or workflow expectations change
 
----
+For collaboration and implementation guidance:
 
-## 8. Recommended implementation order
+- [docs/architecture.md](docs/architecture.md)
+- [docs/workflow.md](docs/workflow.md)
+- [docs/ai-assistant.md](docs/ai-assistant.md)
 
-1. bootstrap Electron app
-2. configure `main`, `preload`, and `renderer` boundaries
-3. create voice contracts
-4. implement Chromium speech adapters
-5. create `VoiceOrchestrator`
-6. implement command interpretation flow
-7. define Codex contracts
-8. implement Codex client/session monitoring
-9. integrate speech input -> command -> Codex -> speech output loop
-10. add tests for isolated components
-11. improve fallback adapters if native browser APIs are insufficient
+## Documentation map
 
----
-
-## 9. Definition of done for a feature
-
-A feature is done only when:
-
-- the behavior is understandable
-- the main flow is owned by the user
-- contracts are stable
-- implementation respects folder boundaries
-- generated boilerplate is reviewed
-- logs and failure paths are reasonable
-- a follow-up refactor would be easy
-
----
-
-## 10. Non-goals for the first version
-
-The initial version does **not** need:
-
-- remote control
-- cloud execution orchestration
-- multi-user support
-- autonomous code planning
-- advanced prompt routing
-- production-grade distribution pipeline
-- complex UI polish
-
-The focus is local workflow, control, clarity, and extensibility.
-
----
-
-## 11. Documentation map
-
-- `README.md`: project overview and principles
-- `AGENTS.md`: operating rules for Codex and agent-style collaborators
-- `ARCHITECTURE.md`: deeper system boundaries and data flow
-- `WORKFLOW.md`: how the human and Codex should collaborate during implementation
-
+- `README.md`: project overview, setup, and contribution entrypoint
+- [docs/architecture.md](docs/architecture.md): system boundaries and technical flow
+- [docs/workflow.md](docs/workflow.md): implementation process and collaboration pattern
+- `AGENTS.md`: root entrypoint for AI agents
+- [docs/ai-assistant.md](docs/ai-assistant.md): detailed AI collaboration rules

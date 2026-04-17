@@ -1,11 +1,9 @@
-# WORKFLOW.md
+# Workflow
 
 ## 1. Purpose
 
 This document defines how development should happen in this repository.
-It exists to keep the project in **guided mode**, where the developer stays in control and Codex acts as an assistant.
-
----
+It exists to keep the project in guided mode, where the developer stays in control and Codex acts as an assistant.
 
 ## 2. Default working model
 
@@ -19,8 +17,6 @@ The default pattern for a feature is:
 6. review generated output
 7. refactor for clarity if needed
 8. add tests for deterministic parts
-
----
 
 ## 3. Human-first responsibilities
 
@@ -44,8 +40,6 @@ Codex should support these tasks by:
 - reviewing code
 - identifying risks
 
----
-
 ## 4. Codex-assisted responsibilities
 
 Codex is a good fit for:
@@ -59,26 +53,22 @@ Codex is a good fit for:
 - repetitive UI plumbing
 - documentation polish
 
----
-
 ## 5. Feature workflow template
 
 Use this format when starting a feature.
 
-### Feature brief
+Feature brief:
 
-- **Goal:** what should work
-- **Why:** why the feature matters
-- **Entry point:** where the user/system starts this behavior
-- **Output:** what the final observable result is
-- **Files:** what files are expected to change
-- **Risks:** what can go wrong
-- **What I will write:** core logic owned by the developer
-- **What Codex can write:** repetitive support code
+- Goal: what should work
+- Why: why the feature matters
+- Entry point: where the user or system starts this behavior
+- Output: what the final observable result is
+- Files: what files are expected to change
+- Risks: what can go wrong
+- What I will write: core logic owned by the developer
+- What Codex can write: repetitive support code
 
----
-
-## 6. Example of the preferred collaboration style
+## 6. Preferred collaboration pattern
 
 For a new feature, prefer asking Codex for:
 
@@ -89,20 +79,7 @@ For a new feature, prefer asking Codex for:
 - a review of your draft implementation
 - generation of tests or repetitive support code after the core logic is written
 
-Example pattern:
-
-1. "Help me design the `VoiceOrchestrator` responsibilities"
-2. "Review this service skeleton"
-3. "Generate tests for these scenarios"
-4. "Generate DTOs and mappers for this flow"
-
-Avoid starting with:
-
-- "Implement the whole feature end-to-end"
-
-unless the feature is truly mechanical and low-risk.
-
----
+Avoid starting with a request to implement the whole feature end-to-end unless the feature is truly mechanical and low-risk.
 
 ## 7. Patch size guidance
 
@@ -117,8 +94,6 @@ A good patch usually:
 
 Avoid giant multi-concern patches unless doing a deliberate structural migration.
 
----
-
 ## 8. Review checklist before accepting generated code
 
 Before accepting Codex output, verify:
@@ -132,8 +107,6 @@ Before accepting Codex output, verify:
 - would this still make sense in two weeks?
 
 If the answer is no, simplify.
-
----
 
 ## 9. Testing strategy
 
@@ -153,8 +126,6 @@ Keep manual attention on:
 - voice loop edge cases
 - concurrency or timing-sensitive flows
 
----
-
 ## 10. Documentation update policy
 
 Update docs whenever one of these changes:
@@ -165,14 +136,13 @@ Update docs whenever one of these changes:
 - project goals
 - important runtime flow
 
-### File responsibility summary
+Documentation responsibility summary:
 
-- `README.md`: project overview and direction
-- `AGENTS.md`: rules for Codex/AI collaborators
-- `ARCHITECTURE.md`: system boundaries and technical flow
-- `WORKFLOW.md`: how implementation work should be performed
-
----
+- `README.md`: project overview, setup, and contribution entrypoint
+- `AGENTS.md`: root instructions entrypoint for AI agents
+- `docs/ai-assistant.md`: detailed AI collaboration rules
+- `docs/architecture.md`: system boundaries and technical flow
+- `docs/workflow.md`: how implementation work should be performed
 
 ## 11. Golden rule
 
@@ -185,5 +155,4 @@ This repository optimizes for:
 - clarity
 - sustainable iteration
 
-not for blind speed.
-
+Not for blind speed.
